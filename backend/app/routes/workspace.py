@@ -29,7 +29,7 @@ def database():
         CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, user_id INTEGER REFERENCES accounts(id), expires INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS profiles(user_id INTEGER PRIMARY KEY REFERENCES accounts(id), data TEXT NOT NULL);
         """)
-        for table, column, kind in [('jobs','owner_id','INTEGER'),('applications','user_id','INTEGER'),('applications','interview','TEXT')]:
+        for table, column, kind in [('jobs','owner_id','INTEGER'),('applications','user_id','INTEGER'),('applications','interview','TEXT'),('applications','profile_snapshot','TEXT')]:
             if column not in {row[1] for row in con.execute("PRAGMA table_info("+table+")")}:
                 con.execute("ALTER TABLE "+table+" ADD COLUMN "+column+" "+kind)
         yield con
@@ -160,7 +160,9 @@ def apply(job_id:int,user=Depends(seeker)):
         job=con.execute("SELECT * FROM jobs WHERE id=?",(job_id,)).fetchone()
         if not job or job["owner_id"] is None: raise HTTPException(404,"Job not found.")
         if job["closed"] or job["deadline"] < date.today().isoformat(): raise HTTPException(409,"Job is closed or expired.")
-        try: con.execute("INSERT INTO applications(job_id,name,email,user_id) VALUES(?,?,?,?)",(job_id,user["name"],user["email"],user["id"]))
+        profile_row=con.execute("SELECT data FROM profiles WHERE user_id=?",(user["id"],)).fetchone()
+        snapshot=profile_row[0] if profile_row else Profile().model_dump_json()
+        try: con.execute("INSERT INTO applications(job_id,name,email,user_id,profile_snapshot) VALUES(?,?,?,?,?)",(job_id,user["name"],user["email"],user["id"],snapshot))
         except sqlite3.IntegrityError: raise HTTPException(409,"Application already submitted.")
     return {"ok":True}
 
