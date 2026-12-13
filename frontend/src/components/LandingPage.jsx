@@ -41,8 +41,9 @@ export default function LandingPage({ onSelect }) {
             </ul>
             <div className="role-actions">
               <button className="btn btn-primary btn-block" onClick={() => onSelect("employer")}>
-                Open Employer Dashboard
+                Resume Screening Dashboard
               </button>
+              <button className="btn btn-secondary btn-block" onClick={() => onSelect("recruiter")}>Manage Jobs & Applications</button>
             </div>
           </div>
 
@@ -64,6 +65,7 @@ export default function LandingPage({ onSelect }) {
               <button className="btn btn-primary btn-block" onClick={() => onSelect("candidate")}>
                 Analyze My Resume
               </button>
+              <button className="btn btn-secondary btn-block" onClick={() => onSelect("seeker")}>Browse & Apply for Jobs</button>
             </div>
           </div>
         </div>

@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 from tempfile import TemporaryDirectory
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
@@ -434,7 +435,7 @@ async def analyze_resume_for_job(
         return {
 
             "success": True,
-            "matching_engine": "offline lexical evidence",
+            "matching_engine": "MiniLM semantic embeddings" if os.getenv("CAREERPILOT_SEMANTIC") == "1" else "offline lexical evidence",
             "score_note": "Heuristic resume alignment, not a hiring decision.",
 
             "candidate": {

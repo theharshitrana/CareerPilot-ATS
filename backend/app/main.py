@@ -96,3 +96,6 @@ if desktop_dist.is_dir():
     @app.get("/desktop", include_in_schema=False)
     def desktop():
         return FileResponse(desktop_dist / "index.html")
+
+from app.routes.workspace import router as workspace_router
+app.include_router(workspace_router, prefix="/api/workspace", tags=["Local recruitment"])
