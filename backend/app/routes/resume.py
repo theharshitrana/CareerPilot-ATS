@@ -1,4 +1,5 @@
-﻿from pathlib import Path
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from app.services.skill_extractor import extract_skill_details
 from fastapi import APIRouter, File, HTTPException, UploadFile
 
@@ -14,8 +15,7 @@ from app.services.skill_extractor import (
 
 router = APIRouter()
 
-UPLOAD_DIR = Path("uploads")
-UPLOAD_DIR.mkdir(exist_ok=True)
+
 
 
 @router.post("/upload")
@@ -39,11 +39,14 @@ async def upload_resume(file: UploadFile = File(...)):
             detail="Filename is required."
         )
 
-    file_path = UPLOAD_DIR / file.filename
+    temp = TemporaryDirectory()
+    file_path = Path(temp.name) / ("resume" + extension)
 
     try:
 
-        content = await file.read()
+        content = await file.read(10 * 1024 * 1024 + 1)
+        if len(content) > 10 * 1024 * 1024:
+            raise HTTPException(413, "Resume exceeds 10 MB.")
 
         if not content:
             raise HTTPException(
@@ -97,6 +100,9 @@ async def upload_resume(file: UploadFile = File(...)):
     except Exception as e:
 
         raise HTTPException(
-            status_code=500,
-            detail=f"Resume processing failed: {str(e)}"
+            status_code=400,
+            detail="Unable to read this document."
         )
+    finally:
+        temp.cleanup()
+        await file.close()

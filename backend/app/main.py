@@ -83,3 +83,16 @@ def root():
         "version": "1.0.0",
         "status": "running",
     }
+
+# Serve the compiled desktop UI on the same local origin.
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+
+desktop_dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+if desktop_dist.is_dir():
+    app.mount("/assets", StaticFiles(directory=desktop_dist / "assets"), name="desktop-assets")
+    # Registered before the root JSON endpoint through route ordering.
+    @app.get("/desktop", include_in_schema=False)
+    def desktop():
+        return FileResponse(desktop_dist / "index.html")

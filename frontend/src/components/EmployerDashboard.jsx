@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Layout from "./Layout";
 import ResumeUpload from "./ResumeUpload";
 import CandidateReport from "./CandidateReport";
@@ -253,10 +253,13 @@ async function analyze() {
     </div>
   );
 }
+function readLocal(key) { try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch { return []; } }
 export default function EmployerDashboard({ onBack }) {
   const [view, setView] = useState("dashboard");
-  const [candidates, setCandidates] = useState([]);
-  const [jobs, setJobs] = useState([]);
+  const [candidates, setCandidates] = useState(() => readLocal("cp-candidates"));
+  useEffect(() => { try { localStorage.setItem("cp-candidates", JSON.stringify(candidates)); } catch { /* storage unavailable */ } }, [candidates]);
+  const [jobs, setJobs] = useState(() => readLocal("cp-jobs"));
+  useEffect(() => { try { localStorage.setItem("cp-jobs", JSON.stringify(jobs)); } catch { /* storage unavailable */ } }, [jobs]);
   const [selected, setSelected] = useState(null);
 
   function addCandidate(candidate) {
@@ -275,10 +278,10 @@ export default function EmployerDashboard({ onBack }) {
   }
 
   const kpis = [
-    { icon: "U", label: "Total Candidates", value: 248, delta: "+12%", up: true },
-    { icon: "J", label: "Jobs Posted", value: 12, delta: "+20%", up: true },
-    { icon: "R", label: "Resumes Screened", value: 186, delta: "+18%", up: true },
-    { icon: "H", label: "Successful Hires", value: 9, delta: "+50%", up: true },
+    { icon: "U", label: "Total Candidates", value: candidates.length, delta: "", up: true },
+    { icon: "J", label: "Jobs Posted", value: jobs.length, delta: "", up: true },
+    { icon: "R", label: "Resumes Screened", value: candidates.length, delta: "", up: true },
+    { icon: "H", label: "Successful Hires", value: candidates.filter(c => c.status === "Hired").length, delta: "", up: true },
   ];
 
   function renderDashboard() {

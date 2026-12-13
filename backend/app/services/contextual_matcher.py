@@ -149,7 +149,7 @@ def contextual_match(
 
     return {
         "requirement": requirement,
-        "matched": combined_score >= threshold,
+        "matched": combined_score >= threshold and evidence_score > 0,
         "score": combined_score,
         "semantic_score": semantic_score,
         "evidence_score": evidence_score,

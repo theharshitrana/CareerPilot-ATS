@@ -1,4 +1,5 @@
-﻿from pathlib import Path
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
@@ -13,8 +14,7 @@ from app.services.contextual_matcher import contextual_match
 
 router = APIRouter()
 
-UPLOAD_DIR = Path("uploads")
-UPLOAD_DIR.mkdir(exist_ok=True)
+
 
 
 def semantic_requirement_analysis(
@@ -79,6 +79,9 @@ async def analyze_resume_for_job(
     experience_max: int | None = Form(None)
 ):
 
+    if experience_min < 0 or (experience_max is not None and experience_max < experience_min):
+        raise HTTPException(422, "Invalid experience range.")
+
     # -----------------------------------------
     # Validate file
     # -----------------------------------------
@@ -135,11 +138,14 @@ async def analyze_resume_for_job(
         experience_max=experience_max
     )
 
-    file_path = UPLOAD_DIR / file.filename
+    temp = TemporaryDirectory()
+    file_path = Path(temp.name) / ("resume" + extension)
 
     try:
 
-        content = await file.read()
+        content = await file.read(10 * 1024 * 1024 + 1)
+        if len(content) > 10 * 1024 * 1024:
+            raise HTTPException(413, "Resume exceeds 10 MB.")
 
         if not content:
             raise HTTPException(
@@ -361,41 +367,7 @@ async def analyze_resume_for_job(
         # Recommendation
         # -------------------------------------
 
-        if ats_score >= 90:
-
-            recommendation = (
-                "Excellent match - highly recommended"
-            )
-
-        elif ats_score >= 80:
-
-            recommendation = (
-                "Strong match - recommended"
-            )
-
-        elif ats_score >= 70:
-
-            recommendation = (
-                "Good match - consider for screening"
-            )
-
-        elif ats_score >= 60:
-
-            recommendation = (
-                "Potential candidate - review skill gaps"
-            )
-
-        elif ats_score >= 40:
-
-            recommendation = (
-                "Weak match - significant gaps found"
-            )
-
-        else:
-
-            recommendation = (
-                "Low match - not recommended"
-            )
+        recommendation = "Review the documented skill evidence and resume gaps. This score is not a hiring recommendation."
 
         # -------------------------------------
         # Recommendations
@@ -462,6 +434,8 @@ async def analyze_resume_for_job(
         return {
 
             "success": True,
+            "matching_engine": "offline lexical evidence",
+            "score_note": "Heuristic resume alignment, not a hiring decision.",
 
             "candidate": {
                 "filename": file.filename,
@@ -517,6 +491,9 @@ async def analyze_resume_for_job(
     except Exception as e:
 
         raise HTTPException(
-            status_code=500,
-            detail=f"ATS analysis failed: {str(e)}"
+            status_code=400,
+            detail="Unable to analyze this document. Check that it is a valid text-based resume."
         )
+    finally:
+        temp.cleanup()
+        await file.close()

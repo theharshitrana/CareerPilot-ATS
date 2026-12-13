@@ -1,42 +1,15 @@
-from sentence_transformers import SentenceTransformer
-
-
-MODEL_NAME = "all-MiniLM-L6-v2"
-
-
-model = SentenceTransformer(MODEL_NAME)
-
+"""Offline hashed token vectors. No model download or external service required."""
+import hashlib
+import re
+import numpy as np
 
 def get_embedding(text: str):
-    """
-    Convert text into a semantic vector embedding.
-    """
+    vector = np.zeros(4096, dtype=float)
+    for token in re.findall(r"[a-z0-9+#.]+", text.lower()):
+        index = int.from_bytes(hashlib.blake2b(token.encode(), digest_size=4).digest(), "big") % len(vector)
+        vector[index] += 1
+    norm = np.linalg.norm(vector)
+    return vector / norm if norm else vector
 
-    if not text or not text.strip():
-        raise ValueError("Text cannot be empty.")
-
-    return model.encode(
-        text,
-        normalize_embeddings=True
-    )
-
-
-def calculate_semantic_similarity(
-    text1: str,
-    text2: str
-) -> float:
-    """
-    Calculate semantic similarity between two texts.
-    """
-
-    embedding1 = get_embedding(text1)
-    embedding2 = get_embedding(text2)
-
-    similarity = float(
-        embedding1 @ embedding2
-    )
-
-    return round(
-        similarity * 100,
-        2
-    )
+def calculate_semantic_similarity(text1: str, text2: str) -> float:
+    return round(float(get_embedding(text1) @ get_embedding(text2)) * 100, 2)

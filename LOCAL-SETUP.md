@@ -1,0 +1,6 @@
+# CareerPilot desktop edition
+Windows: install Python 3.11 or 3.12 and Node.js 22.12+ (or 24 LTS). Download/extract this branch and double-click Start-CareerPilot.bat. First setup needs internet to install packages. Then open http://127.0.0.1:8000/desktop. Close the terminal to stop it. No cloud service, API keys or Gemini required.
+
+Manual: from the project root run `python -m venv .venv`, then `.venv\Scripts\python -m pip install -r backend\requirements.txt`. In frontend run `npm ci` and `npm run build`. From backend run `..\.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000`.
+
+The existing candidate and employer UI is retained. Resume uploads are temporary, and employer reports/jobs are stored in browser local storage (same browser and origin). Clear site data to delete those records. This is single-user local software, not a secure multi-user recruitment portal. Matching is offline lexical evidence, not an LLM or transformer. Scores are heuristic and must not be used as automatic hiring decisions. Scanned documents without text require OCR separately.

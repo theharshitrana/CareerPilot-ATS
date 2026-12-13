@@ -15,10 +15,10 @@ export default function LandingPage({ onSelect }) {
         <div className="landing-hero">
           <span className="eyebrow">TWO-SIDED AI RECRUITMENT PLATFORM</span>
           <h1>
-            Hire smarter. Get hired <span>faster.</span>
+            Manage recruitment. Move <span>forward.</span>
           </h1>
           <p>
-            CareerPilot AI uses resume intelligence, semantic skill matching and
+            CareerPilot AI uses resume intelligence, local skill matching and
             ATS scoring to help employers screen better candidates and help
             candidates strengthen their resumes.
           </p>
@@ -33,7 +33,7 @@ export default function LandingPage({ onSelect }) {
                 <h2>Employer</h2>
               </div>
             </div>
-            <p className="role-text">Screen, rank and hire better candidates.</p>
+            <p className="role-text">Organize applications and review resume evidence.</p>
             <ul className="role-features">
               <li>AI resume screening against any job</li>
               <li>ATS score, skill gaps and semantic analysis</li>
