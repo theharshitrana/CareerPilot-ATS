@@ -168,7 +168,7 @@ def apply(job_id:int,user=Depends(seeker)):
 
 @router.patch("/applications/{application_id}")
 def status(application_id:int,body:Status,user=Depends(employer)):
-    if body.status not in {"Applied","Under Review","Shortlisted","Interview","Selected","Rejected","Withdrawn"}: raise HTTPException(422,"Invalid status.")
+    if body.status not in {"Applied","Under Review","Shortlisted","Interview","Selected","Hired","Rejected","Withdrawn"}: raise HTTPException(422,"Invalid status.")
     with database() as con:
         if not con.execute("UPDATE applications SET status=? WHERE id=? AND job_id IN (SELECT id FROM jobs WHERE owner_id=?)",(body.status,application_id,user["id"])).rowcount: raise HTTPException(404,"Application not found.")
     return {"ok":True}
