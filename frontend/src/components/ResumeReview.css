@@ -1,0 +1,14 @@
+.resume-review{max-width:920px;margin:20px auto;display:grid;gap:16px}
+.resume-review .panel-body{display:grid;gap:12px}
+.resume-review p{line-height:1.55;margin:3px 0}
+.resume-review .form-field{display:grid;gap:6px;margin:10px 0}
+.resume-review textarea{min-height:90px}
+.quality-summary{display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:1px solid #e3e6ef;padding-bottom:16px}
+.quality-summary strong{font-size:40px;color:#5146db;white-space:nowrap}
+.quality-summary small{font-size:16px;color:#62697b}
+.quality-row{padding:12px 0;border-bottom:1px solid #e3e6ef}
+.quality-row>div{display:flex;justify-content:space-between;gap:10px}
+.quality-row progress{width:100%;height:10px;accent-color:#5146db}
+.quality-row p{font-size:14px;color:#62697b}
+.skill-list,.workspace-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.skill-list span{background:#eeefff;color:#453b9e;border-radius:6px;padding:5px 10px}
