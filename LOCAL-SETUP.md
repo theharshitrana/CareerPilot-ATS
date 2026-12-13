@@ -9,3 +9,6 @@ The existing candidate and employer UI is retained. Resume uploads are temporary
 The home page now links to job publishing, applications and job-seeker recommendations. Jobs and applications persist in backend/workspace.sqlite3. This is a local demonstration, not authenticated multi-user software; email lookup is not a privacy boundary. Keep it loopback-only.
 
 Optional true semantic matching: run `.venv\Scripts\python -m pip install -r backend\requirements-semantic.txt`, then in the same command prompt run `set CAREERPILOT_SEMANTIC=1` before starting the backend. The first semantic request downloads MiniLM. This optional mode requires internet initially and was not tested in the build environment.
+
+## Account-based workspace
+Register separately under Employer and Job Seeker using different email addresses. Sign in to publish jobs, apply, track status, edit roles and schedule interviews. Accounts use salted scrypt password hashes and expiring sessions. Existing anonymous demo records are not assigned to new accounts. The ATS analyzer remains available without signing in. Five-factor matching is a heuristic and the semantic component uses lexical vectors unless MiniLM is explicitly enabled.

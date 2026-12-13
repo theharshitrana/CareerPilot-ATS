@@ -1,5 +1,6 @@
 from pathlib import Path
 import os
+from app.models.embedding_model import calculate_semantic_similarity
 from tempfile import TemporaryDirectory
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
@@ -364,6 +365,22 @@ async def analyze_resume_for_job(
             2
         )
 
+        title_score = calculate_semantic_similarity(resume_text, job_title)
+        semantic_score = calculate_semantic_similarity(resume_text, job_description or job_title)
+        factor_scores = {
+            "skills": round((required_score * 0.75 + preferred_score * 0.25), 2) if preferred else required_score,
+            "education": education_score,
+            "experience": experience_result["score"],
+            "title_relevance": max(0, title_score),
+            "semantic_similarity": max(0, semantic_score),
+        }
+        weights = {"skills": 40, "education": 15, "experience": 15, "title_relevance": 15, "semantic_similarity": 15}
+        applicable = ["title_relevance", "semantic_similarity"]
+        if required or preferred: applicable.append("skills")
+        if education_list: applicable.append("education")
+        if experience_min or experience_max is not None: applicable.append("experience")
+        match_score = round(sum(factor_scores[k]*weights[k] for k in applicable)/sum(weights[k] for k in applicable),2)
+
         # -------------------------------------
         # Recommendation
         # -------------------------------------
@@ -446,6 +463,9 @@ async def analyze_resume_for_job(
             "job": job_requirements,
 
             "ats_score": ats_score,
+            "match_score": match_score,
+            "matching_factors": factor_scores,
+            "applicable_factors": applicable,
 
             "scores": {
                 "required_keyword_score": required_score,
