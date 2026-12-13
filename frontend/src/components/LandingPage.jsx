@@ -40,10 +40,10 @@ export default function LandingPage({ onSelect }) {
               <li>Candidate pipeline with status tracking</li>
             </ul>
             <div className="role-actions">
-              <button className="btn btn-primary btn-block" onClick={() => onSelect("employer")}>
-                Resume Screening Dashboard
+              <button className="btn btn-primary btn-block" onClick={() => onSelect("recruiter")}>
+                Open Employer Workspace
               </button>
-              <button className="btn btn-secondary btn-block" onClick={() => onSelect("recruiter")}>Manage Jobs & Applications</button>
+              <button className="btn btn-secondary btn-block" onClick={() => onSelect("employer")}>Resume screening</button>
             </div>
           </div>
 
@@ -57,7 +57,7 @@ export default function LandingPage({ onSelect }) {
             </div>
             <p className="role-text">Analyze and improve your resume.</p>
             <ul className="role-features">
-              <li>Free AI-powered ATS resume analysis</li>
+              <li>General resume quality score out of 100</li>
               <li>Strengths, gaps and actionable suggestions</li>
               <li>Match your resume against real job descriptions</li>
             </ul>
