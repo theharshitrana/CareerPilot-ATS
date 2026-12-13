@@ -1,4 +1,6 @@
 from pathlib import Path
+import re
+from app.services.experience_extractor import calculate_total_experience
 from tempfile import TemporaryDirectory
 from app.services.skill_extractor import extract_skill_details
 from fastapi import APIRouter, File, HTTPException, UploadFile
@@ -78,9 +80,13 @@ async def upload_resume(file: UploadFile = File(...)):
         )
 
         # Add skills to analysis
-        analysis.update(
-            skill_details
-        )
+        analysis.update(skill_details)
+        education_lines = [
+            line.strip()[:250] for line in resume_text.splitlines()
+            if re.search(r"\b(?:b\.?tech|m\.?tech|b\.?e\.?|bsc|msc|bachelor|master|phd|diploma|university|college|education)\b", line, re.I)
+        ]
+        analysis["education_evidence"] = list(dict.fromkeys(education_lines))[:15]
+        analysis["experience"] = calculate_total_experience(resume_text)
 
         return {
             "success": True,
