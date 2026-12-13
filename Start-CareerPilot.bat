@@ -15,6 +15,7 @@ call npm run build
 if errorlevel 1 (popd & goto failed)
 popd
 start "" powershell -NoProfile -Command "Start-Sleep -Seconds 3; Start-Process 'http://127.0.0.1:8000/desktop'"
+if exist ".venv\semantic-ready" set CAREERPILOT_SEMANTIC=1
 cd backend
 "..\.venv\Scripts\python.exe" -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 pause
