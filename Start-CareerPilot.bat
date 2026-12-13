@@ -1,10 +1,10 @@
 @echo off
 cd /d "%~dp0"
-where py >nul 2>&1
-if errorlevel 1 (echo Install Python 3.11 or 3.12 first. & pause & exit /b 1)
+where python >nul 2>&1
+if errorlevel 1 (echo Install Python and add it to PATH first. & pause & exit /b 1)
 where npm >nul 2>&1
 if errorlevel 1 (echo Install Node.js 22 or newer first. & pause & exit /b 1)
-if not exist ".venv\Scripts\python.exe" py -3 -m venv .venv
+if not exist ".venv\Scripts\python.exe" python -m venv .venv
 if errorlevel 1 goto failed
 ".venv\Scripts\python.exe" -m pip install -r backend\requirements.txt
 if errorlevel 1 goto failed
