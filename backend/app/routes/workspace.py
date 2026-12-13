@@ -7,7 +7,8 @@ import time
 import os
 import sqlite3
 from contextlib import contextmanager
-from datetime import date
+from datetime import date, datetime
+import re
 from pathlib import Path
 from fastapi import APIRouter, HTTPException, Depends, Header
 from pydantic import BaseModel, Field
@@ -29,7 +30,7 @@ def database():
         CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, user_id INTEGER REFERENCES accounts(id), expires INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS profiles(user_id INTEGER PRIMARY KEY REFERENCES accounts(id), data TEXT NOT NULL);
         """)
-        for table, column, kind in [('jobs','owner_id','INTEGER'),('applications','user_id','INTEGER'),('applications','interview','TEXT'),('applications','profile_snapshot','TEXT')]:
+        for table, column, kind in [('jobs','owner_id','INTEGER'),('applications','user_id','INTEGER'),('applications','interview','TEXT'),('applications','profile_snapshot','TEXT'),('applications','interview_at','TEXT'),('applications','interview_mode','TEXT'),('applications','interview_location','TEXT')]:
             if column not in {row[1] for row in con.execute("PRAGMA table_info("+table+")")}:
                 con.execute("ALTER TABLE "+table+" ADD COLUMN "+column+" "+kind)
         yield con
@@ -175,9 +176,26 @@ def status(application_id:int,body:Status,user=Depends(employer)):
 
 class Interview(BaseModel):
     interview: str = Field(min_length=5,max_length=200)
+    interview_at: datetime | None = None
+    interview_mode: str = Field(default='Online',pattern='^(Online|In person|Phone)
+
+@router.put("/applications/{application_id}/interview")
+def interview(application_id:int,body:Interview,user=Depends(employer)):
+    with database() as con:
+        if not con.execute("UPDATE applications SET interview=?,interview_at=?,interview_mode=?,interview_location=?,status='Interview' WHERE id=? AND job_id IN (SELECT id FROM jobs WHERE owner_id=?)",(body.interview,body.interview_at.isoformat() if body.interview_at else None,body.interview_mode,body.interview_location,application_id,user["id"])).rowcount: raise HTTPException(404,"Application not found.")
+    return {"ok":True}
+)
+    interview_location: str = Field(default='',max_length=500)
 
 @router.put("/applications/{application_id}/interview")
 def interview(application_id:int,body:Interview,user=Depends(employer)):
     with database() as con:
         if not con.execute("UPDATE applications SET interview=?,status='Interview' WHERE id=? AND job_id IN (SELECT id FROM jobs WHERE owner_id=?)",(body.interview,application_id,user["id"])).rowcount: raise HTTPException(404,"Application not found.")
+    return {"ok":True}
+
+@router.delete("/applications/{application_id}/interview")
+def cancel_interview(application_id:int,user=Depends(employer)):
+    with database() as con:
+        if not con.execute("UPDATE applications SET interview=NULL,interview_at=NULL,interview_mode=NULL,interview_location=NULL,status=CASE WHEN status='Interview' THEN 'Under Review' ELSE status END WHERE id=? AND job_id IN (SELECT id FROM jobs WHERE owner_id=?)",(application_id,user["id"])).rowcount:
+            raise HTTPException(404,"Application not found.")
     return {"ok":True}
