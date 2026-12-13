@@ -1,4 +1,5 @@
 from pathlib import Path
+from app.services.general_resume_quality import assess_resume
 import re
 from app.services.experience_extractor import calculate_total_experience
 from tempfile import TemporaryDirectory
@@ -87,6 +88,7 @@ async def upload_resume(file: UploadFile = File(...)):
         ]
         analysis["education_evidence"] = list(dict.fromkeys(education_lines))[:15]
         analysis["experience"] = calculate_total_experience(resume_text)
+        analysis["general_quality"] = assess_resume(resume_text, analysis)
 
         return {
             "success": True,
@@ -112,3 +114,4 @@ async def upload_resume(file: UploadFile = File(...)):
     finally:
         temp.cleanup()
         await file.close()
+
